@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>1 समयसारिणी — Bhurli</title>
+
+  <style>
+    :root {
+      --bg: #0a0f1c;
+      --surface: #131b2e;
+      --surface-2: #1c2640;
+      --border: #2a3655;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --done: #22c55e;
+      --col-red: rgba(239, 68, 68, 0.22);
+      --col-red-border: #ef4444;
+      --col-green: rgba(34, 197, 94, 0.20);
+      --col-green-border: #22c55e;
+      --col-blue: rgba(56, 189, 248, 0.20);
+      --col-blue-border: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .month-label {
+      min-width: 120px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:active { opacity: 0.8; }
+
+    button.primary {
+      background: var(--accent);
+      color: #062134;
+      border-color: var(--accent);
+    }
+
+    .hint-bar {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: var(--surface);
+      min-width: 140px;
+      max-width: 170px;
+      text-align: left;
+      padding: 6px 8px;
+      border-right: 2px solid var(--border);
+    }
+
+    thead .sticky-col {
+      z-index: 10;
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .date-cell {
+      min-width: 44px;
+      padding: 6px 2px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface-2);
+    }
+
+    .date-cell.is-today {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .day-cell {
+      font-size: 0.65rem;
+      color: var(--muted);
+      padding: 3px 2px;
+      background: var(--surface-2);
+    }
+
+    .day-cell.is-sun {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .tithi-cell {
+      padding: 2px;
+      background: #0f1629;
+    }
+
+    .tithi-input {
+      width: 42px;
+      background: transparent;
+      border: none;
+      color: #fde68a;
+      font-size: 0.62rem;
+      text-align: center;
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .tithi-input::placeholder { color: #475569; }
+
+    .col-red {
+      background: var(--col-red) !important;
+      border-color: var(--col-red-border);
+    }
+    .col-green {
+      background: var(--col-green) !important;
+      border-color: var(--col-green-border);
+    }
+    .col-blue {
+      background: var(--col-blue) !important;
+      border-color: var(--col-blue-border);
+    }
+
+    .habit-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .habit-input::placeholder { color: #475569; }
+
+    .check-cell { padding: 5px; }
+
+    .check-cell input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--done);
+      cursor: pointer;
+    }
+
+    tfoot td {
+      background: var(--surface-2);
+      padding: 6px 2px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-bottom: 2px;
+    }
+    .dot-blue { background: #38bdf8; }
+    .dot-green { background: #22c55e; }
+    .dot-red { background: #ef4444; }
+    .dot-gray { background: #475569; }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .modal h2 { font-size: 1rem; margin-bottom: 10px; }
+    .modal label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .modal input[type="time"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">
+      <h1>1 समयसारिणी — Bhurli</h1>
+      <span>Monthly Habit & Madhva Tithi Tracker</span>
+    </div>
+    <div class="controls">
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)">◀</button>
+        <div class="month-label" id="monthLabel"></div>
+        <button onclick="changeMonth(1)">▶</button>
+      </div>
+      <button onclick="openReminderModal()">🔔 Reminder</button>
+    </div>
+  </div>
+
+  <div class="hint-bar">
+    <span>• <b>तारीख (1, 2, 3...)</b> पर टैप करके रंग बदलें (Normal / लाल / हरा / नीला)</span>
+    <span>• <b>तिथि</b> बॉक्स में टैप करके पंचांग से तिथि लिखें</span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="trackerTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+      <tfoot id="tableFoot"></tfoot>
+    </table>
+  </div>
+
+  <div class="actions-row">
+    <div style="display:flex; gap:8px;">
+      <button class="primary" onclick="addHabitRow()">+ Add Row</button>
+      <button onclick="removeLastEmptyRow()">− Remove Last Row</button>
+    </div>
+    <span style="font-size:0.75rem; color:var(--muted);" id="reminderStatus"></span>
+  </div>
+
+  <footer>Created by Bhurli • Saved locally on your device</footer>
+
+  <!-- Reminder Modal -->
+  <div class="modal-backdrop" id="reminderModal">
+    <div class="modal">
+      <h2>Daily Reminder</h2>
+      <label for="reminderTime">Set daily reminder time:</label>
+      <input type="time" id="reminderTime" value="20:00" />
+      <p style="font-size:0.75rem; color:var(--muted); margin-bottom:12px;">
+        Note: Browser notifications work while the app or browser is active in the background.
+      </p>
+      <div class="modal-actions">
+        <button onclick="closeReminderModal()">Cancel</button>
+        <button class="primary" onclick="saveReminder()">Enable & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. Embedded PWA Manifest ---
+    (function injectManifest() {
+      const manifest = {
+        name: "Bhurli Samayasarini",
+        short_name: "Samayasarini",
+        start_url: location.href,
+        display: "standalone",
+        background_color: "#0a0f1c",
+        theme_color: "#0f172a",
+        icons: [
+          {
+            src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2338bdf8'/><text x='50' y='63' font-size='48' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23062134'>S</text></svg>",
+            sizes: "512x512",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    // --- 2. Embedded Offline Service Worker ---
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'bhurli-samayasarini-v1';
+        self.addEventListener('install', (e) => {
+          e.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]))
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(
+            caches.match(e.request).then((res) => res || fetch(e.request).catch(() => caches.match(self.location.href)))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'text/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      });
+    }
+
+    // --- 3. Habit & Tithi Tracker Logic ---
+    const STORAGE_KEY = 'bhurli_samayasarini_v1';
+    const COLOR_CYCLE = ['', 'col-red', 'col-green', 'col-blue'];
+    const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const today = new Date();
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
+
+    function getMonthKey(y, m) {
+      return `${y}-${String(m + 1).padStart(2, '0')}`;
+    }
+
+    function loadStore() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+      return {
+        habits: Array(10).fill(''),
+        months: {},
+        reminderTime: ''
+      };
+    }
+
+    function saveStore(store) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function ensureMonth(store, key) {
+      if (!store.months[key]) {
+        store.months[key] = { checks: {}, tithis: {}, colors: {} };
+      }
+      return store.months[key];
+    }
+
+    function daysInMonth(y, m) {
+      return new Date(y, m + 1, 0).getDate();
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      else if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      render();
+    }
+
+    function cycleDayColor(day) {
+      const store = loadStore();
+      const mData = ensureMonth(store, getMonthKey(viewYear, viewMonth));
+      const current = mData.colors[day] || '';
+      mData.colors[day] = COLOR_CYCLE[(COLOR_CYCLE.indexOf(current) + 1) % COLOR_CYCLE.length];
+      saveStore(store);
+      render();
+    }
+
+    function updateTithi(day, val) {
+      const store = loadStore();
+      const mData = ensureMonth(store, getMonthKey(viewYear, viewMonth));
+      mData.tithis[day] = val;
+      saveStore(store);
+    }
+
+    function updateHabitName(idx, val) {
+      const store = loadStore();
+      store.habits[idx] = val;
+      saveStore(store);
+    }
+
+    function toggleCheck(rowIdx, day, checked) {
+      const store = loadStore();
+      const mData = ensureMonth(store, getMonthKey(viewYear, viewMonth));
+      mData.checks[`${rowIdx}_${day}`] = checked;
+      saveStore(store);
+      renderFooter();
+    }
+
+    function addHabitRow() {
+      const store = loadStore();
+      store.habits.push('');
+      saveStore(store);
+      render();
+    }
+
+    function removeLastEmptyRow() {
+      const store = loadStore();
+      if (store.habits.length > 1) {
+        store.habits.pop();
+        saveStore(store);
+        render();
+      }
+    }
+
+    function render() {
+      const store = loadStore();
+      const mData = ensureMonth(store, getMonthKey(viewYear, viewMonth));
+      const totalDays = daysInMonth(viewYear, viewMonth);
+
+      document.getElementById('monthLabel').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+
+      let dateRow = `<tr><th class="sticky-col" rowspan="3">Kaarya (कार्य)</th>`;
+      let dayRow = `<tr>`;
+      let tithiRow = `<tr>`;
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dt = new Date(viewYear, viewMonth, d);
+        const dayIdx = dt.getDay();
+        const isToday = (viewYear === today.getFullYear() && viewMonth === today.getMonth() && d === today.getDate());
+        const colCls = mData.colors[d] || '';
+        const tithiVal = (mData.tithis[d] || '').replace(/"/g, '&quot;');
+
+        dateRow += `<th class="date-cell ${colCls} ${isToday ? 'is-today' : ''}" onclick="cycleDayColor(${d})" title="Tap to change day color">${d}</th>`;
+        dayRow += `<td class="day-cell ${colCls} ${dayIdx === 0 ? 'is-sun' : ''}">${DAY_NAMES[dayIdx]}</td>`;
+        tithiRow += `<td class="tithi-cell ${colCls}"><input class="tithi-input" type="text" placeholder="तिथि" value="${tithiVal}" oninput="updateTithi(${d}, this.value)" /></td>`;
+      }
+
+      document.getElementById('tableHead').innerHTML = dateRow + `</tr>` + dayRow + `</tr>` + tithiRow + `</tr>`;
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      store.habits.forEach((habitName, rIdx) => {
+        const tr = document.createElement('tr');
+        const safeName = (habitName || '').replace(/"/g, '&quot;');
+        let html = `<td class="sticky-col"><input class="habit-input" type="text" placeholder="Row ${rIdx + 1}..." value="${safeName}" oninput="updateHabitName(${rIdx}, this.value)" /></td>`;
+
+        for (let d = 1; d <= totalDays; d++) {
+          const colCls = mData.colors[d] || '';
+          const checked = !!mData.checks[`${rIdx}_${d}`];
+          html += `<td class="check-cell ${colCls}"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck(${rIdx}, ${d}, this.checked)" /></td>`;
+        }
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+      });
+
+      renderFooter();
+      updateReminderStatus();
+    }
+
+    function renderFooter() {
+      const store = loadStore();
+      const mData = ensureMonth(store, getMonthKey(viewYear, viewMonth));
+      const totalDays = daysInMonth(viewYear, viewMonth);
+
+      const activeHabitIndices = store.habits
+        .map((h, i) => h.trim() ? i : -1)
+        .filter(i => i !== -1);
+      const denom = activeHabitIndices.length || store.habits.length;
+      const list = activeHabitIndices.length ? activeHabitIndices : store.habits.map((_, i) => i);
+
+      let footHtml = `<tr><td class="sticky-col">Status</td>`;
+      for (let d = 1; d <= totalDays; d++) {
+        const colCls = mData.colors[d] || '';
+        let doneCount = 0;
+        list.forEach(idx => {
+          if (mData.checks[`${idx}_${d}`]) doneCount++;
+        });
+
+        let dotCls = 'dot-gray';
+        if (doneCount === denom && denom > 0) dotCls = 'dot-green';
+        else if (doneCount > 0) dotCls = 'dot-blue';
+        else if (colCls === 'col-red') dotCls = 'dot-red';
+
+        footHtml += `<td class="${colCls}"><span class="dot ${dotCls}"></span><br>${doneCount}/${denom}</td>`;
+      }
+      document.getElementById('tableFoot').innerHTML = footHtml + `</tr>`;
+    }
+
+    function openReminderModal() {
+      const store = loadStore();
+      if (store.reminderTime) document.getElementById('reminderTime').value = store.reminderTime;
+      document.getElementById('reminderModal').style.display = 'flex';
+    }
+
+    function closeReminderModal() {
+      document.getElementById('reminderModal').style.display = 'none';
+    }
+
+    function saveReminder() {
+      const timeVal = document.getElementById('reminderTime').value;
+      const store = loadStore();
+      store.reminderTime = timeVal;
+      saveStore(store);
+
+      if ('Notification' in window) {
+        Notification.requestPermission().then(perm => {
+          if (perm === 'granted') {
+            new Notification('Bhurli Samayasarini Reminder', {
+              body: `Daily reminder set for ${timeVal}.`
+            });
+          }
+        });
+      }
+      closeReminderModal();
+      updateReminderStatus();
+    }
+
+    function updateReminderStatus() {
+      const store = loadStore();
+      document.getElementById('reminderStatus').textContent = store.reminderTime
+        ? `🔔 Daily reminder: ${store.reminderTime}` : '';
+    }
+
+    setInterval(() => {
+      const store = loadStore();
+      if (!store.reminderTime || !('Notification' in window) || Notification.permission !== 'granted') return;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (hhmm === store.reminderTime) {
+        const lastKey = 'bhurli_last_notified';
+        const todayStr = now.toISOString().slice(0, 10);
+        if (localStorage.getItem(lastKey) !== todayStr) {
+          localStorage.setItem(lastKey, todayStr);
+          new Notification('Bhurli Samayasarini', {
+            body: 'Check your remaining Kaarya for today!'
+          });
+        }
+      }
+    }, 60000);
+
+    render();
+  </script>
+</body>
+</html>
