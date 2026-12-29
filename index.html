@@ -18,6 +18,8 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --done: #22c55e;
+      --pie-done: #ef4444;
+      --pie-left: #2563eb;
       --col-red: rgba(239, 68, 68, 0.22);
       --col-red-border: #ef4444;
       --col-green: rgba(34, 197, 94, 0.20);
@@ -37,7 +39,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 12px;
-      padding-bottom: 40px;
+      padding-bottom: 84px;
     }
 
     .topbar {
@@ -46,7 +48,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       background: var(--surface);
       padding: 12px 14px;
       border-radius: 12px;
@@ -82,7 +84,7 @@
     }
 
     .month-label {
-      min-width: 120px;
+      min-width: 118px;
       text-align: center;
       font-weight: 600;
       font-size: 0.9rem;
@@ -119,7 +121,7 @@
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 12px 12px 0 0;
       background: var(--surface);
       -webkit-overflow-scrolling: touch;
     }
@@ -141,8 +143,8 @@
       left: 0;
       z-index: 5;
       background: var(--surface);
-      min-width: 140px;
-      max-width: 170px;
+      min-width: 145px;
+      max-width: 175px;
       text-align: left;
       padding: 6px 8px;
       border-right: 2px solid var(--border);
@@ -151,7 +153,7 @@
     thead .sticky-col {
       z-index: 10;
       background: var(--surface-2);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--accent);
       font-weight: 700;
     }
@@ -234,32 +236,141 @@
       cursor: pointer;
     }
 
-    tfoot td {
+    .pie-head {
       background: var(--surface-2);
-      padding: 6px 2px;
       font-size: 0.68rem;
-      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 6px;
+      min-width: 44px;
     }
 
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-bottom: 2px;
+    .pie-cell {
+      padding: 4px;
+      background: #0f1629;
     }
-    .dot-blue { background: #38bdf8; }
-    .dot-green { background: #22c55e; }
-    .dot-red { background: #ef4444; }
-    .dot-gray { background: #475569; }
+
+    .pie-chart {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      margin: 0 auto;
+      border: 1px solid #334155;
+    }
+
+    .total-cell {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      background: #0f1629;
+      min-width: 38px;
+    }
+
+    tfoot td {
+      background: var(--surface-2);
+      padding: 5px 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .summary-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-sub {
+      font-size: 0.8rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .pill-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .pill-green { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .pill-amber { background: rgba(251, 191, 36, 0.16); color: #fde68a; }
+
+    .summary-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
 
     .actions-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 12px;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .bottom-tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0d1424;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      z-index: 40;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .month-tab {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+
+    .month-tab.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: var(--text);
     }
 
     .modal-backdrop {
@@ -269,7 +380,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       padding: 16px;
     }
 
@@ -301,7 +412,7 @@
       text-align: center;
       font-size: 0.75rem;
       color: var(--muted);
-      margin-top: 18px;
+      margin-top: 14px;
     }
   </style>
 </head>
@@ -323,8 +434,8 @@
   </div>
 
   <div class="hint-bar">
-    <span>• <b>तारीख (1, 2, 3...)</b> पर टैप करके रंग बदलें (Normal / लाल / हरा / नीला)</span>
-    <span>• <b>तिथि</b> बॉक्स में टैप करके पंचांग से तिथि लिखें</span>
+    <span>• <b>तारीख (1, 2, 3...)</b> पर टैप करके रंग बदलें</span>
+    <span>• <b>Pie Chart:</b> <span style="color:#ef4444">●</span> Done / <span style="color:#3b82f6">●</span> Left</span>
   </div>
 
   <div class="table-wrap">
@@ -335,6 +446,8 @@
     </table>
   </div>
 
+  <div class="summary-card" id="summaryCard"></div>
+
   <div class="actions-row">
     <div style="display:flex; gap:8px;">
       <button class="primary" onclick="addHabitRow()">+ Add Row</button>
@@ -344,6 +457,8 @@
   </div>
 
   <footer>Created by Bhurli • Saved locally on your device</footer>
+
+  <div class="bottom-tabs" id="bottomTabs"></div>
 
   <!-- Reminder Modal -->
   <div class="modal-backdrop" id="reminderModal">
@@ -389,11 +504,9 @@
     // --- 2. Embedded Offline Service Worker ---
     if ('serviceWorker' in navigator) {
       const swCode = `
-        const CACHE_NAME = 'bhurli-samayasarini-v1';
+        const CACHE_NAME = 'bhurli-samayasarini-v2';
         self.addEventListener('install', (e) => {
-          e.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]))
-          );
+          e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href])));
           self.skipWaiting();
         });
         self.addEventListener('activate', (e) => {
@@ -406,9 +519,8 @@
         });
       `;
       const swBlob = new Blob([swCode], { type: 'text/javascript' });
-      const swUrl = URL.createObjectURL(swBlob);
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
       });
     }
 
@@ -420,6 +532,7 @@
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'
     ];
+    const SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
     const today = new Date();
     let viewYear = today.getFullYear();
@@ -454,10 +567,20 @@
       return new Date(y, m + 1, 0).getDate();
     }
 
+    function pieStyle(done, total) {
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      return `background: conic-gradient(var(--pie-done) 0% ${pct}%, var(--pie-left) ${pct}% 100%);`;
+    }
+
     function changeMonth(delta) {
       viewMonth += delta;
       if (viewMonth < 0) { viewMonth = 11; viewYear--; }
       else if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      render();
+    }
+
+    function jumpToMonth(m) {
+      viewMonth = m;
       render();
     }
 
@@ -488,7 +611,8 @@
       const mData = ensureMonth(store, getMonthKey(viewYear, viewMonth));
       mData.checks[`${rowIdx}_${day}`] = checked;
       saveStore(store);
-      renderFooter();
+      updateRowStats(rowIdx);
+      renderFooterAndSummary();
     }
 
     function addHabitRow() {
@@ -505,6 +629,20 @@
         saveStore(store);
         render();
       }
+    }
+
+    function updateRowStats(rIdx) {
+      const store = loadStore();
+      const mData = ensureMonth(store, getMonthKey(viewYear, viewMonth));
+      const totalDays = daysInMonth(viewYear, viewMonth);
+      let rowDone = 0;
+      for (let d = 1; d <= totalDays; d++) {
+        if (mData.checks[`${rIdx}_${d}`]) rowDone++;
+      }
+      const pieEl = document.getElementById(`row-pie-${rIdx}`);
+      const totEl = document.getElementById(`row-tot-${rIdx}`);
+      if (pieEl) pieEl.setAttribute('style', pieStyle(rowDone, totalDays));
+      if (totEl) totEl.textContent = rowDone;
     }
 
     function render() {
@@ -530,6 +668,7 @@
         tithiRow += `<td class="tithi-cell ${colCls}"><input class="tithi-input" type="text" placeholder="तिथि" value="${tithiVal}" oninput="updateTithi(${d}, this.value)" /></td>`;
       }
 
+      dateRow += `<th class="pie-head" rowspan="3">Chart</th><th class="pie-head" rowspan="3">Total</th>`;
       document.getElementById('tableHead').innerHTML = dateRow + `</tr>` + dayRow + `</tr>` + tithiRow + `</tr>`;
 
       const tbody = document.getElementById('tableBody');
@@ -540,20 +679,25 @@
         const safeName = (habitName || '').replace(/"/g, '&quot;');
         let html = `<td class="sticky-col"><input class="habit-input" type="text" placeholder="Row ${rIdx + 1}..." value="${safeName}" oninput="updateHabitName(${rIdx}, this.value)" /></td>`;
 
+        let rowDone = 0;
         for (let d = 1; d <= totalDays; d++) {
           const colCls = mData.colors[d] || '';
           const checked = !!mData.checks[`${rIdx}_${d}`];
+          if (checked) rowDone++;
           html += `<td class="check-cell ${colCls}"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck(${rIdx}, ${d}, this.checked)" /></td>`;
         }
+        html += `<td class="pie-cell"><div id="row-pie-${rIdx}" class="pie-chart" style="${pieStyle(rowDone, totalDays)}"></div></td>`;
+        html += `<td class="total-cell" id="row-tot-${rIdx}">${rowDone}</td>`;
         tr.innerHTML = html;
         tbody.appendChild(tr);
       });
 
-      renderFooter();
+      renderFooterAndSummary();
+      renderBottomTabs();
       updateReminderStatus();
     }
 
-    function renderFooter() {
+    function renderFooterAndSummary() {
       const store = loadStore();
       const mData = ensureMonth(store, getMonthKey(viewYear, viewMonth));
       const totalDays = daysInMonth(viewYear, viewMonth);
@@ -561,25 +705,68 @@
       const activeHabitIndices = store.habits
         .map((h, i) => h.trim() ? i : -1)
         .filter(i => i !== -1);
-      const denom = activeHabitIndices.length || store.habits.length;
       const list = activeHabitIndices.length ? activeHabitIndices : store.habits.map((_, i) => i);
+      const denom = list.length;
 
-      let footHtml = `<tr><td class="sticky-col">Status</td>`;
+      let countRow = `<tr><td class="sticky-col">Daily Count</td>`;
+      let pieRow = `<tr><td class="sticky-col">Status Pie</td>`;
+      let monthDone = 0;
+      const monthTotal = denom * totalDays;
+      let bestDay = 0;
+      let bestCount = 0;
+      let activeDays = 0;
+
       for (let d = 1; d <= totalDays; d++) {
         const colCls = mData.colors[d] || '';
         let doneCount = 0;
         list.forEach(idx => {
           if (mData.checks[`${idx}_${d}`]) doneCount++;
         });
-
-        let dotCls = 'dot-gray';
-        if (doneCount === denom && denom > 0) dotCls = 'dot-green';
-        else if (doneCount > 0) dotCls = 'dot-blue';
-        else if (colCls === 'col-red') dotCls = 'dot-red';
-
-        footHtml += `<td class="${colCls}"><span class="dot ${dotCls}"></span><br>${doneCount}/${denom}</td>`;
+        monthDone += doneCount;
+        if (doneCount > bestCount) { bestCount = doneCount; bestDay = d; }
+        if (doneCount > 0) activeDays++;
+        countRow += `<td class="${colCls}">${doneCount}</td>`;
+        pieRow += `<td class="pie-cell ${colCls}"><div class="pie-chart" style="${pieStyle(doneCount, denom)}"></div></td>`;
       }
-      document.getElementById('tableFoot').innerHTML = footHtml + `</tr>`;
+
+      const monthPct = monthTotal > 0 ? ((monthDone / monthTotal) * 100).toFixed(1) : '0.0';
+      const avgPerDay = totalDays > 0 ? (monthDone / totalDays).toFixed(1) : '0.0';
+      countRow += `<td class="pie-cell" rowspan="2"><div class="pie-chart" style="${pieStyle(monthDone, monthTotal)}"></div></td>`;
+      countRow += `<td class="total-cell" rowspan="2">${monthDone}</td></tr>`;
+      pieRow += `</tr>`;
+      document.getElementById('tableFoot').innerHTML = countRow + pieRow;
+
+      const bestText = bestCount > 0 ? `${bestDay} ${SHORT_MONTHS[viewMonth]} (${bestCount}/${denom})` : '—';
+      document.getElementById('summaryCard').innerHTML = `
+        <div class="summary-title">
+          <span>📅 Monthly Summary (मासिक सारांश)</span>
+          <span style="color:#38bdf8">${Math.round(monthPct)}%</span>
+        </div>
+        <div class="summary-sub">${monthDone} / ${monthTotal} Completed (${monthPct}%)</div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${monthPct}%"></div>
+        </div>
+        <div class="pills">
+          <span class="pill pill-blue">Total Tasks: ${monthTotal}</span>
+          <span class="pill pill-green">Done: ${monthDone}</span>
+          <span class="pill pill-amber">Best Day: ${bestText}</span>
+        </div>
+        <div class="summary-meta">Avg/Day: ${avgPerDay} कार्य | Active Days: ${activeDays}</div>
+      `;
+    }
+
+    function renderBottomTabs() {
+      const wrap = document.getElementById('bottomTabs');
+      wrap.innerHTML = MONTH_NAMES.map((name, idx) => `
+        <button class="month-tab ${idx === viewMonth ? 'active' : ''}" onclick="jumpToMonth(${idx})">
+          ${name} ${viewYear}
+        </button>
+      `).join('');
+
+      const activeBtn = wrap.querySelector('.active');
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     }
 
     function openReminderModal() {
